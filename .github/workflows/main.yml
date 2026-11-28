@@ -17,21 +17,18 @@ jobs:
       with:
         haxe-version: 4.3.7
 
-    - name: Install System Dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libgl1-mesa-dev libglu1-mesa-dev libxi-dev libxinerama-dev libxcursor-dev libxrandr-dev libasound2-dev libpulse-dev libopenal-dev
-
     - name: Install Dependencies
       run: |
         haxelib setup ~/haxelib
         mkdir -p libs
         
-        # 1. 安装基础库
+        # 1. 先安装官方版本的 lime 和 openfl (为了拿到它们自带的 C++ ndll 文件)
+        haxelib install lime 8.3.2
+        haxelib install openfl 9.5.2
         haxelib install format
         haxelib install hxp
         
-        # 2. 克隆 Codename 全家桶完整源码
+        # 2. 克隆 Codename 全家桶的 Haxe 源码
         git clone --depth 1 https://github.com/CodenameCrew/cne-hxcpp.git libs/hxcpp
         git clone --depth 1 https://github.com/CodenameCrew/cne-lime.git libs/lime
         git clone --depth 1 https://github.com/CodenameCrew/cne-openfl.git libs/openfl
@@ -39,28 +36,25 @@ jobs:
         git clone --depth 1 https://github.com/CodenameCrew/cne-flxanimate.git libs/flxanimate
         git clone --depth 1 https://github.com/HaxeFlixel/flixel-addons.git libs/flixel-addons
         
-        # 3. 强行使用本地源码进行开发挂载
+        # 3. 移花接木：把官方现成的 ndll 动态库复制到 Codename 的源码目录里
+        LIME_PATH=$(haxelib path lime | head -n 1 | sed 's/\/src\/$//')
+        OPENFL_PATH=$(haxelib path openfl | head -n 1 | sed 's/\/src\/$//')
+        cp -R $LIME_PATH/ndll libs/lime/
+        cp -R $OPENFL_PATH/ndll libs/openfl/ 2>/dev/null || true
+        
+        # 4. 强行挂载源码（这次不会再去傻乎乎地编译C++了）
         haxelib dev hxcpp $PWD/libs/hxcpp
         haxelib dev lime $PWD/libs/lime
         haxelib dev openfl $PWD/libs/openfl
         haxelib dev flixel $PWD/libs/flixel
         haxelib dev flxanimate $PWD/libs/flxanimate
         haxelib dev flixel-addons $PWD/libs/flixel-addons
-
-    - name: Compile hxcpp CLI tool
-      run: |
-        # 进入 hxcpp 源码目录，按照报错提示的指令，直接编译出 hxcpp.n 工具
+        
+        # 5. 编译 hxcpp 工具（不再重编 lime）
         cd $PWD/libs/hxcpp/tools/hxcpp
         haxe compile.hxml
         cd $GITHUB_WORKSPACE
-
-    - name: Build Lime Native
-      run: |
-        # 现在有了 hxcpp 工具，就可以顺利编译底层 .ndll 了
-        haxelib run lime rebuild linux -64
         
-    - name: Setup Lime
-      run: |
         haxelib run lime setup
 
     - name: Build HashLink
