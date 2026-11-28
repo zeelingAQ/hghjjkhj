@@ -29,15 +29,15 @@ jobs:
         git clone --depth 1 https://github.com/CodenameCrew/cne-flixel.git libs/flixel
         git clone --depth 1 https://github.com/CodenameCrew/cne-flxanimate.git libs/flxanimate
         
-        # 装一下 format 库
+        # 装一下基础依赖
         haxelib install format
         
-        # 2. 强行使用本地挂载，覆盖所有依赖版本限制
-        haxelib dev lime libs/lime
-        haxelib dev openfl libs/openfl
-        haxelib dev flixel-addons libs/flixel-addons
-        haxelib dev flixel libs/flixel
-        haxelib dev flxanimate libs/flxanimate
+        # 2. 强行使用本地绝对路径挂载
+        haxelib dev lime $PWD/libs/lime
+        haxelib dev openfl $PWD/libs/openfl
+        haxelib dev flixel-addons $PWD/libs/flixel-addons
+        haxelib dev flixel $PWD/libs/flixel
+        haxelib dev flxanimate $PWD/libs/flxanimate
         
         # 3. 初始化并准备编译
         haxelib run lime setup
