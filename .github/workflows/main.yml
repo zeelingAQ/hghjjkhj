@@ -22,29 +22,28 @@ jobs:
         haxelib setup ~/haxelib
         mkdir -p libs
         
-        # 1. 暴力克隆所有最新源码
-        git clone --depth 1 https://github.com/openfl/lime.git libs/lime
-        git clone --depth 1 https://github.com/openfl/openfl.git libs/openfl
-        git clone --depth 1 https://github.com/HaxeFlixel/flixel-addons.git libs/flixel-addons
+        # 1. 安装基础依赖
+        haxelib install format
+
+        # 2. 从官方仓库克隆全家桶源码
+        git clone --depth 1 https://github.com/CodenameCrew/cne-lime.git libs/lime
+        git clone --depth 1 https://github.com/CodenameCrew/cne-openfl.git libs/openfl
         git clone --depth 1 https://github.com/CodenameCrew/cne-flixel.git libs/flixel
         git clone --depth 1 https://github.com/CodenameCrew/cne-flxanimate.git libs/flxanimate
+        git clone --depth 1 https://github.com/HaxeFlixel/flixel-addons.git libs/flixel-addons
         
-        # 装一下基础依赖
-        haxelib install format
-        
-        # 2. 强行使用本地绝对路径挂载
+        # 3. 挂载本地源码库（使用 $PWD 绝对路径）
         haxelib dev lime $PWD/libs/lime
         haxelib dev openfl $PWD/libs/openfl
-        haxelib dev flixel-addons $PWD/libs/flixel-addons
         haxelib dev flixel $PWD/libs/flixel
         haxelib dev flxanimate $PWD/libs/flxanimate
+        haxelib dev flixel-addons $PWD/libs/flixel-addons
         
-        # 3. 初始化并准备编译
+        # 4. 初始化环境
         haxelib run lime setup
 
     - name: Build HashLink
       run: |
-        # 强行用全局的 lime 编译
         haxelib run lime build hl
 
     - name: Upload Artifact
