@@ -20,11 +20,21 @@ jobs:
     - name: Install Dependencies
       run: |
         haxelib setup ~/haxelib
-        haxelib git lime https://github.com/openfl/lime.git
-        haxelib git openfl https://github.com/openfl/openfl.git
-        haxelib git flixel-addons https://github.com/HaxeFlixel/flixel-addons.git
+        
+        # 1. 强行安装 cne-flixel 要求的指定旧版本库，并补充缺失的 format
+        haxelib install format
+        haxelib install lime 8.3.2
+        haxelib install openfl 9.5.2
+        haxelib install flixel-addons
+        
+        # 2. 拉取 CNE 源码并挂载
         haxelib git flixel https://github.com/CodenameCrew/cne-flixel.git
         haxelib git flxanimate https://github.com/CodenameCrew/cne-flxanimate.git
+        
+        # 3. 强制将库指向刚刚下载的 git 版本
+        haxelib set flixel git
+        haxelib set flxanimate git
+        
         haxelib run lime setup
 
     - name: Build HashLink
