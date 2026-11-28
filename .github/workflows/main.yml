@@ -17,31 +17,37 @@ jobs:
       with:
         haxe-version: 4.3.7
 
+    - name: Install System Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libgl1-mesa-dev libglu1-mesa-dev libxi-dev libxinerama-dev libxcursor-dev libxrandr-dev libasound2-dev libpulse-dev libopenal-dev
+
     - name: Install Dependencies
       run: |
         haxelib setup ~/haxelib
+        mkdir -p libs
         
-        # 1. 下载官方预编译好的 lime 和 openfl（带 .ndll）
-        haxelib install lime
-        haxelib install openfl
         haxelib install format
-        haxelib install flixel-addons
+        haxelib install hxp
         
-        # 2. 下载魔改的 flixel 和 flxanimate 源码
+        # 1. 克隆 Codename 全家桶全部源码
+        git clone --depth 1 https://github.com/CodenameCrew/cne-lime.git libs/lime
+        git clone --depth 1 https://github.com/CodenameCrew/cne-openfl.git libs/openfl
         git clone --depth 1 https://github.com/CodenameCrew/cne-flixel.git libs/flixel
         git clone --depth 1 https://github.com/CodenameCrew/cne-flxanimate.git libs/flxanimate
+        git clone --depth 1 https://github.com/HaxeFlixel/flixel-addons.git libs/flixel-addons
         
-        # 3. 外科手术：把 cne-flixel 里用到的新版音频类强行替换掉，防止报错
-        sed -i 's/import lime.media.AudioDecoder;//g' libs/flixel/flixel/sound/FlxSoundData.hx
-        sed -i 's/AudioDecoder/Dynamic/g' libs/flixel/flixel/sound/FlxSoundData.hx
-        
-        sed -i 's/import lime.media.AudioEffect;//g' libs/flixel/flixel/sound/FlxSound.hx
-        sed -i 's/AudioEffect/Dynamic/g' libs/flixel/flixel/sound/FlxSound.hx
-        
-        # 4. 用本地源码覆盖挂载
+        # 2. 强行挂载为本地开发库
+        haxelib dev lime $PWD/libs/lime
+        haxelib dev openfl $PWD/libs/openfl
         haxelib dev flixel $PWD/libs/flixel
         haxelib dev flxanimate $PWD/libs/flxanimate
+        haxelib dev flixel-addons $PWD/libs/flixel-addons
         
+        # 3. 从源码编译 lime 的 C++ 底层（关键步骤，生成缺失的 .ndll 文件）
+        haxelib run lime rebuild linux -64
+        
+        # 4. 初始化
         haxelib run lime setup
 
     - name: Build HashLink
