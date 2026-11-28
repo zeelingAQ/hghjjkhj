@@ -1,0 +1,38 @@
+name: Build Game
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Haxe
+      uses: krdlab/setup-haxe@v1
+      with:
+        haxe-version: 4.3.7
+
+    - name: Install Dependencies
+      run: |
+        haxelib setup ~/haxelib
+        haxelib git lime https://github.com/openfl/lime.git
+        haxelib git openfl https://github.com/openfl/openfl.git
+        haxelib git flixel-addons https://github.com/HaxeFlixel/flixel-addons.git
+        haxelib git flixel https://github.com/CodenameCrew/cne-flixel.git
+        haxelib git flxanimate https://github.com/CodenameCrew/cne-flxanimate.git
+        haxelib run lime setup
+
+    - name: Build HashLink
+      run: |
+        haxelib run lime build hl
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: HashLink-Build
+        path: Export/hl/
