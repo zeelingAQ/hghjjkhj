@@ -20,25 +20,31 @@ jobs:
     - name: Install Dependencies
       run: |
         haxelib setup ~/haxelib
+        mkdir -p libs
         
-        # 1. 强行安装 cne-flixel 要求的指定旧版本库，并补充缺失的 format
+        # 1. 暴力克隆所有最新源码
+        git clone --depth 1 https://github.com/openfl/lime.git libs/lime
+        git clone --depth 1 https://github.com/openfl/openfl.git libs/openfl
+        git clone --depth 1 https://github.com/HaxeFlixel/flixel-addons.git libs/flixel-addons
+        git clone --depth 1 https://github.com/CodenameCrew/cne-flixel.git libs/flixel
+        git clone --depth 1 https://github.com/CodenameCrew/cne-flxanimate.git libs/flxanimate
+        
+        # 装一下 format 库
         haxelib install format
-        haxelib install lime 8.3.2
-        haxelib install openfl 9.5.2
-        haxelib install flixel-addons
         
-        # 2. 拉取 CNE 源码并挂载
-        haxelib git flixel https://github.com/CodenameCrew/cne-flixel.git
-        haxelib git flxanimate https://github.com/CodenameCrew/cne-flxanimate.git
+        # 2. 强行使用本地挂载，覆盖所有依赖版本限制
+        haxelib dev lime libs/lime
+        haxelib dev openfl libs/openfl
+        haxelib dev flixel-addons libs/flixel-addons
+        haxelib dev flixel libs/flixel
+        haxelib dev flxanimate libs/flxanimate
         
-        # 3. 强制将库指向刚刚下载的 git 版本
-        haxelib set flixel git
-        haxelib set flxanimate git
-        
+        # 3. 初始化并准备编译
         haxelib run lime setup
 
     - name: Build HashLink
       run: |
+        # 强行用全局的 lime 编译
         haxelib run lime build hl
 
     - name: Upload Artifact
