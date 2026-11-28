@@ -1,0 +1,1 @@
+请把 Animation.json、spritemap1.json、spritemap1.png 放到此文件夹下，并删除本文件。

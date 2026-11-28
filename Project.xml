@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="FlxAnimate Test" package="test" version="1.0.0" company="Me" />
+	<app main="Main" path="Export" file="FlxAnimateTest" />
+	<window width="1280" height="720" background="#000000" />
+	<source path="src" /><assets path="assets" />
+	<haxelib name="lime" />
+	<haxelib name="openfl" />
+	<haxelib name="flixel" />
+	<haxelib name="flixel-addons" />
+	<haxelib name="flxanimate" />
+</project>
