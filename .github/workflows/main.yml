@@ -46,16 +46,25 @@ jobs:
         haxelib dev flixel $PWD/libs/flixel
         haxelib dev flxanimate $PWD/libs/flxanimate
         haxelib dev flixel-addons $PWD/libs/flixel-addons
-        
-        # 4. 从源码编译 lime 的 C++ 底层（生成缺失的 .ndll 文件）
+
+    - name: Compile hxcpp CLI tool
+      run: |
+        # 进入 hxcpp 源码目录，按照报错提示的指令，直接编译出 hxcpp.n 工具
+        cd $PWD/libs/hxcpp/tools/hxcpp
+        haxe compile.hxml
+        cd $GITHUB_WORKSPACE
+
+    - name: Build Lime Native
+      run: |
+        # 现在有了 hxcpp 工具，就可以顺利编译底层 .ndll 了
         haxelib run lime rebuild linux -64
         
-        # 5. 初始化环境
+    - name: Setup Lime
+      run: |
         haxelib run lime setup
 
     - name: Build HashLink
       run: |
-        # 强行用本地源码编译
         haxelib run lime build hl
 
     - name: Upload Artifact
